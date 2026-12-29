@@ -1,0 +1,162 @@
+appId: com.markadamsaz.zipcut
+productName: Zip Cut
+# Predictable, space-free, arch-suffixed names → clean R2 URLs + a simple
+# manifest (e.g. Zip Cut-1.2.3-arm64.dmg, Zip Cut-1.2.3-x64.exe).
+artifactName: ${productName}-${version}-${arch}.${ext}
+asar: true
+# The MCP stdio shim must be a real on-disk file so external clients (Claude
+# Desktop / Cursor / Cline) can spawn it with `node`; unpack it from the asar.
+asarUnpack:
+  - dist/mcp-shim/**
+  # AuroraHostClient forks this script from app.asar.unpacked.
+  - dist/aurora-host/**
+directories:
+  output: release
+# No update service: Zip Cut never replaces itself. New versions are downloaded from markadamsaz.com.
+publish: null
+files:
+  - dist/**/*
+  - "!**/*.map"
+  - package.json
+extraResources:
+  - from: ../web/dist
+    to: renderer
+    filter:
+      - "**/*"
+      - "!demos/**" # The campaign films are only served on the web.
+  # Both Mac architectures are built on one host. Ship only the media and
+  # plugin helpers that the running process can select, plus their notices.
+  - from: resources/bin
+    to: bin
+    filter:
+      - "MANIFEST.json"
+      - "*-${arch}/**/*"
+  - from: resources/plughost
+    to: plughost
+    filter:
+      - "*-${arch}/**/*"
+  - from: resources/vst3host
+    to: vst3host
+    filter:
+      - "*.txt"
+      - "*-${arch}/**/*"
+  - from: resources/rigging
+    to: rigging
+    filter:
+      - "**/*"
+  - from: resources/samples
+    to: samples
+    filter:
+      - "**/*"
+  - from: LICENSES
+    to: LICENSES
+    filter:
+      - "**/*"
+# File associations: Zip Cut projects (.oreel) and the caption formats the editor imports. macOS gets
+# CFBundleDocumentTypes (rank Alternate for captions: never take .srt over from the user's other apps) and an
+# exported type for .oreel; NSIS registers the extensions; Linux gets a MimeType in the desktop entry and the
+# shared-mime-info rules electron-builder generates. The list is generated from src/shared/file-associations.ts
+# and checked against it by test/file-associations.test.ts.
+fileAssociations:
+  - ext: oreel
+    name: Zip Cut Project
+    description: Zip Cut project
+    role: Editor
+    rank: Owner
+    mimeType: application/vnd.zipcut.project+json
+  - ext: srt
+    name: SubRip Captions
+    description: SubRip (.srt) captions
+    role: Viewer
+    rank: Alternate
+    mimeType: application/x-subrip
+  - ext: vtt
+    name: WebVTT Captions
+    description: WebVTT captions
+    role: Viewer
+    rank: Alternate
+    mimeType: text/vtt
+  - ext: scc
+    name: Scenarist Closed Captions
+    description: SCC closed captions
+    role: Viewer
+    rank: Alternate
+    mimeType: text/x-scc
+  - ext: mcc
+    name: MacCaption Closed Captions
+    description: MCC closed captions
+    role: Viewer
+    rank: Alternate
+    mimeType: text/x-mcc
+  - ext: stl
+    name: EBU STL Subtitles
+    description: EBU STL subtitles
+    role: Viewer
+    rank: Alternate
+    mimeType: application/x-ebu-stl
+  - ext: ttml
+    name: TTML Captions
+    description: TTML timed text captions
+    role: Viewer
+    rank: Alternate
+    mimeType: application/ttml+xml
+  - ext: dfxp
+    name: DFXP Captions
+    description: DFXP timed text captions
+    role: Viewer
+    rank: Alternate
+    mimeType: application/ttaf+xml
+mac:
+  category: public.app-category.video
+  icon: build/icon.png
+  # The bundled native preview renderer is Mach-O. Other systems use the
+  # portable renderer in the unpacked Aurora host.
+  extraResources:
+    - from: resources/aurora
+      to: aurora
+      filter:
+        - creation_aurora_renderer
+        - libcreation_core.dylib
+  target:
+    - target: dir
+      arch: [arm64]
+  hardenedRuntime: true
+  # Without these the hardened runtime blocks the microphone silently (voice-over, webcam recording).
+  extendInfo:
+    NSMicrophoneUsageDescription: Zip Cut records your voice when you press record.
+    NSAudioCaptureUsageDescription: Zip Cut records the sound on this Mac when you add it to a screen recording.
+    NSCameraUsageDescription: Zip Cut records your camera when you press record.
+    UTExportedTypeDeclarations:
+      - UTTypeIdentifier: com.markadamsaz.zipcut.project
+        UTTypeDescription: Zip Cut project
+        UTTypeConformsTo:
+          - public.json
+          - public.data
+        UTTypeTagSpecification:
+          public.filename-extension:
+            - oreel
+          public.mime-type:
+            - application/vnd.zipcut.project+json
+  # .oreel is a type of our own: declare it so Launch Services knows its name and that it is JSON text.
+  # (Added to Info.plist next to the NSMicrophone keys above; CFBundleDocumentTypes comes from fileAssociations.)
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  # No Apple Developer ID. scripts/build-dmg.sh signs it on this Mac.
+  identity: null
+win:
+  icon: build/icon.png
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+linux:
+  icon: build/icon.png
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+  category: AudioVideo

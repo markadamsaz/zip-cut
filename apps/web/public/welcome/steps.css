@@ -1,0 +1,24 @@
+/* Zip Cut's own pieces. Everything shared is in intro.css. */
+#intro .next:disabled { opacity: .5; cursor: default; }
+#intro .agree { display: flex; gap: 11px; align-items: flex-start; padding: 13px 15px; border-radius: 16px; background: rgba(255,255,255,.16); font-size: 15px; cursor: pointer; }
+#intro .agree input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: #fff; }
+#intro .agree:focus-within { outline: 2px solid #fff; outline-offset: 2px; }
+#intro .read { display: flex; gap: 20px; }
+#intro .cards > .link { justify-self: start; color: #fff; font-size: 14px; font-weight: 500; text-align: left; }
+#intro .card .sent { color: #111; }
+/* A little timeline: three clips slide together, the words pop on, the sound draws in, and the playhead runs across. */
+#intro .reel { gap: 8px; }
+#intro .track { position: relative; display: flex; gap: 4px; height: 46px; }
+#intro .track i { display: block; border-radius: 9px; font-style: normal; animation: i-pop .45s cubic-bezier(.2,.9,.3,1.2) both; }
+#intro .track .a { flex: 3; background: #1463f3; animation-delay: .7s; }
+#intro .track .b { flex: 2; background: #ffb800; animation-delay: .95s; }
+#intro .track .c { flex: 4; background: #0b4fd0; animation-delay: 1.2s; }
+#intro .track u { position: absolute; top: -5px; bottom: -81px; left: 0; width: 3px; border-radius: 3px; background: #111; z-index: 1; animation: play 3.2s linear 2.6s both; }
+#intro .words { height: 34px; }
+#intro .words i { flex: 1; display: grid; place-items: center; background: #f1f1f5; color: #111; font-weight: 600; font-size: 14px; }
+#intro .words i:nth-child(1) { animation-delay: 1.5s; } #intro .words i:nth-child(2) { animation-delay: 1.65s; } #intro .words i:nth-child(3) { animation-delay: 1.8s; }
+#intro .sound { height: 26px; }
+#intro .sound i { flex: 1; background: repeating-linear-gradient(90deg, #1b7a33 0 3px, #cfe9d6 3px 7px); animation-delay: 2.1s; }
+@keyframes play { from { left: 0; } to { left: calc(100% - 3px); } }
+#intro.settled .track i { animation: none; }
+#intro.settled .track u { animation: none; left: 38%; }

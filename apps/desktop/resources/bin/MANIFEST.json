@@ -1,0 +1,12 @@
+{
+  "license": "GPL-2.0-or-later. Run as a separate program. See LICENSES/FFMPEG.md. Not built with --enable-nonfree.",
+  "binaries": {
+    "darwin-arm64": {
+      "file": "darwin-arm64/ffmpeg",
+      "ffmpegVersion": "7.1.5",
+      "source": "Built by apps/desktop/scripts/build-ffmpeg.sh from the official sources",
+      "sha256": "14ab074e1dec83274fc2cbd0219cd11919fbd56b4cd810ef460500d9bb4a8f3b"
+    }
+  },
+  "note": "The program is not in git. Build it with apps/desktop/scripts/build-ffmpeg.sh <empty folder>."
+}
